@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Therese Clementine Attendance</title>
+</head>
+<body>
+  <h1>RSVP - Therese Clementine A. Gonzales 1st Birthday</h1>
+  <form id="rsvpForm">
+    Name: <input type="text" id="name" required><br>
+    Attendance:
+    <select id="status">
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+      <option value="Maybe">Maybe</option>
+    </select><br>
+    <button type="submit">Submit</button>
+  </form>
+  <h2>Attendance List</h2>
+  <div id="list"></div>
+<script>
+function loadData(){
+  fetch('data.json?_=' + Date.now())
+    .then(r=>r.json())
+    .then(data=>{
+      let html = '';
+      ['Yes','Maybe','No'].forEach(s=>{
+        html += '<h3>'+s+'</h3><ul>';
+        data.filter(x=>x.status===s).forEach(x=>{
+          html+='<li>'+x.name+'</li>';
+        });
+        html+='</ul>';
+      });
+      document.getElementById('list').innerHTML = html;
+    });
+}
+document.getElementById('rsvpForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  fetch('save.php',{
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'name='+encodeURIComponent(name.value)+'&status='+encodeURIComponent(status.value)
+  }).then(()=>{
+    loadData();
+  });
+});
+setInterval(loadData,5000);
+loadData();
+</script>
+</body>
+</html>
